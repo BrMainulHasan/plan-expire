@@ -767,11 +767,11 @@
     const ADMIN_PASSWORD = "admin123";
 
     const DEFAULT_SUPPORT_ADMINS = [
-      { title: "অ্যাডমিন সাপোর্ট ১", phone: "9933124680" },
-      { title: "অ্যাডমিন সাপোর্ট ২", phone: "9134068084" },
-      { title: "অ্যাডমিন সাপোর্ট ৩", phone: "7679435524" },
-      { title: "অ্যাডমিন সাপোর্ট ৪", phone: "9749973164" },
-      { title: "অ্যাডমিন সাপোর্ট ৫", phone: "9564495121" }
+      { title: "ময়ূন", phone: "9933124680" },
+      { title: "সঞ্জু", phone: "9134068084" },
+      { title: "আকাশ", phone: "7679435524" },
+      { title: "নটু", phone: "9749973164" },
+      { title: "আরব", phone: "9564495121" }
     ];
 
     const DEFAULT_PLANS = [
@@ -937,7 +937,7 @@
           const res = await fetch(SCRIPT_URL);
           const data = await res.json();
           if (data.status === "success") {
-            customers = Array.isArray(data.customers) ? data.customers : [];
+           if(data.customers && Array.isArray(data.customer)) {customers=data.customers;}
             plans = Array.isArray(data.plans) && data.plans.length ? data.plans : DEFAULT_PLANS;
             supportAdmins = Array.isArray(data.supportAdmins) && data.supportAdmins.length
               ? data.supportAdmins

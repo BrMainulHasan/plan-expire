@@ -689,7 +689,7 @@
         <label>রিচার্জ মেয়াদ (দিন)</label>
         <select id="custDaysSelect" onchange="toggleCustomDays()">
           <option value="30">৩০ দিন</option>
-          <option value="40">৪০ দিন</option>
+          <option value="60">৬০ দিন</option>
           <option value="90">৯০ দিন</option>
           <option value="custom">অন্যান্য (নিজে দিন লিখুন)</option>
         </select>
@@ -775,9 +775,9 @@
     ];
 
     const DEFAULT_PLANS = [
-      { id: "p1", name: "৩০ দিনের মাসিক প্ল্যান", days: 30, price: 499, speed: "40 Mbps Unlimited", desc: "হোম ওয়াইফাই, ইউটিউব ও অনলাইন কাজের জন্য সেরা।" },
-      { id: "p2", name: "৪০ দিনের স্পেশাল প্ল্যান", days: 40, price: 620, speed: "50 Mbps Unlimited", desc: "বেশি মেয়াদ ও ফাস্ট আনলিমিটেড ইন্টারনেট।" },
-      { id: "p3", name: "৯০ দিনের সুপার সেভার", days: 90, price: 1350, speed: "60 Mbps Unlimited", desc: "৩ মাসের নিশ্চিন্ত রিচার্জ, সাশ্রয়ী দামে।" }
+      { id: "p1", name: "0", days: 0, price: 0, speed: "0 Mbps Unlimited", desc: "" },
+      { id: "p2", name: "0", days: 0, price: 0, speed: "0 Mbps Unlimited", desc: "" },
+      { id: "p3", name: "0", days: 0, price: 0, speed: "0 Mbps Unlimited", desc: "" }
     ];
 
     let isAdmin = false;

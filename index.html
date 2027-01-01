@@ -114,21 +114,89 @@
       text-decoration: none;
     }
 
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-light { background: #fff; color: var(--primary-dark); }
     .btn-light:hover { background: #e2e8f0; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #166534; }
     .btn-whatsapp { background: var(--whatsapp); color: #fff; }
     .btn-whatsapp:hover { background: var(--whatsapp-dark); }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
 
     .container {
       max-width: 1100px;
       margin: 18px auto;
       padding: 0 14px;
+    }
+
+    /* Admin Cloud Sync & Backup Panel */
+    .cloud-panel {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .cloud-panel-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cloud-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #94a3b8;
+    }
+
+    .status-dot.ok { background: #16a34a; box-shadow: 0 0 0 3px #dcfce7; }
+    .status-dot.err { background: #dc2626; box-shadow: 0 0 0 3px #fee2e2; }
+    .status-dot.busy { background: #d97706; box-shadow: 0 0 0 3px #fef3c7; }
+
+    .cloud-status-text {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .last-sync-pill {
+      font-size: 0.82rem;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .cloud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     /* Navigation Tabs */
@@ -337,9 +405,7 @@
       margin-top: 8px;
     }
 
-    .card-admin-actions .btn {
-      flex: 1;
-    }
+    .card-admin-actions .btn { flex: 1; }
 
     /* Help Card */
     .help-header {
@@ -351,15 +417,8 @@
       gap: 10px;
     }
 
-    .help-header h2 {
-      font-size: 1.15rem;
-      margin-bottom: 4px;
-    }
-
-    .help-header p {
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
+    .help-header h2 { font-size: 1.15rem; margin-bottom: 4px; }
+    .help-header p { font-size: 0.86rem; color: var(--muted); }
 
     .admin-role {
       font-size: 0.78rem;
@@ -380,16 +439,8 @@
       letter-spacing: 0.5px;
     }
 
-    .help-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .help-actions .btn {
-      flex: 1;
-      padding: 9px 10px;
-      font-size: 0.84rem;
-    }
+    .help-actions { display: flex; gap: 8px; }
+    .help-actions .btn { flex: 1; padding: 9px 10px; font-size: 0.84rem; }
 
     /* Modals */
     .modal-backdrop {
@@ -442,9 +493,11 @@
       margin-top: 16px;
     }
 
-    /* Admin-Only Visibility: সাধারণ কাস্টমার এগুলো কিছুই দেখতে পাবে না */
+    /* Admin-Only Visibility */
     .admin-only { display: none !important; }
     body.is-admin .admin-only { display: inline-flex !important; }
+    .admin-only-block { display: none !important; }
+    body.is-admin .admin-only-block { display: block !important; }
     th.admin-col, td.admin-col { display: none; }
     body.is-admin th.admin-col, body.is-admin td.admin-col { display: table-cell; }
 
@@ -456,7 +509,7 @@
 
     /* A4 Clean Print */
     @media print {
-      header, .tabs, .toolbar, .admin-only, .admin-col, .modal-backdrop {
+      header, .cloud-panel, .tabs, .toolbar, .admin-only, .admin-only-block, .admin-col, .modal-backdrop {
         display: none !important;
       }
       body { background: #fff; padding: 0; }
@@ -473,13 +526,13 @@
 
   <header>
     <div class="header-inner">
-      <!-- লোগো ও নাম: এখানে পরপর ৫ বার ট্যাপ করলে গোপন Admin Login খুলবে -->
+      <!-- লোগো ও নাম: পরপর ৫ বার ট্যাপ করলে গোপন Admin Login খুলবে -->
       <div class="brand-area" id="secretAdminTrigger" title="SILENT SIGNAL NETWORK">
         <img class="brand-logo" src="data:image/png;base64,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" alt="SILENT SIGNAL NETWORK Logo" />
         <div class="brand-title">SILENT SIGNAL NETWORK</div>
       </div>
 
-      <!-- শুধু অ্যাডমিন লগইন করলেই প্রিন্ট, লোকাল/সিঙ্ক স্ট্যাটাস ও লগআউট দেখা যাবে -->
+      <!-- শুধু অ্যাডমিন লগইন করলেই প্রিন্ট, সিঙ্ক স্ট্যাটাস ও লগআউট দেখা যাবে -->
       <div class="header-actions">
         <span id="syncStatus" class="sync-badge admin-only">লোকাল মোড</span>
         <button class="btn btn-light btn-sm" onclick="loadAllData()">রিফ্রেশ</button>
@@ -490,6 +543,32 @@
   </header>
 
   <main class="container">
+    <!-- ADMIN CLOUD SYNC & BACKUP PANEL (শুধু অ্যাডমিন দেখতে পাবে) -->
+    <section class="cloud-panel admin-only-block" id="cloudSyncPanel">
+      <div class="cloud-panel-top">
+        <div class="cloud-info">
+          <span id="cloudDot" class="status-dot"></span>
+          <span id="cloudStatusText" class="cloud-status-text">ক্লাউড সিঙ্ক যাচাই হচ্ছে...</span>
+        </div>
+        <span id="lastSyncTimeText" class="last-sync-pill">লাস্ট সিঙ্ক: এখনো হয়নি</span>
+      </div>
+      <div class="cloud-actions">
+        <button id="btnCloudBackup" class="btn btn-success btn-sm" onclick="runFullCloudBackup()">
+          ☁️ Cloud Backup (Google Sheets)
+        </button>
+        <button id="btnCloudPull" class="btn btn-primary btn-sm" onclick="loadAllData(true)">
+          🔄 ক্লাউড থেকে সিঙ্ক করুন
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="downloadJsonBackup()">
+          ⬇️ ব্যাকআপ ফাইল ডাউনলোড
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('restoreFileInput').click()">
+          ⬆️ ব্যাকআপ রিস্টোর
+        </button>
+        <input type="file" id="restoreFileInput" accept=".json" style="display:none;" onchange="restoreJsonBackup(event)" />
+      </div>
+    </section>
+
     <!-- ট্যাব নেভিগেশন -->
     <div class="tabs">
       <button class="tab-btn active" id="tabBtnCustomers" onclick="switchTab('customers')">
@@ -682,7 +761,7 @@
     // ==============================================================
     // আপনার Google Apps Script Web App URL নিচে কোটেশনের ভেতর বসান
     // ==============================================================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyYHyGU31lVJIjbyEBmvzgquVuIzhCFfAIJuNw-j6IXv4ii6eJ4POgTYo5EkJfxNnup/exec";
+    const SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
 
     // অ্যাডমিন পাসওয়ার্ড (প্রয়োজনে বদলে নিন)
     const ADMIN_PASSWORD = "admin123";
@@ -706,9 +785,7 @@
     let plans = [];
     let supportAdmins = [];
 
-    // ==============================================================
-    // গোপন অ্যাডমিন লগইন: লোগো/নামে পরপর ৫ বার ট্যাপ করলে বা Ctrl+Shift+A চাপলে খুলবে
-    // ==============================================================
+    // গোপন অ্যাডমিন লগইন: লোগো/নামে পরপর ৫ বার ট্যাপ বা Ctrl+Shift+A
     let secretTapCount = 0;
     let secretTapTimer = null;
 
@@ -735,10 +812,48 @@
       return SCRIPT_URL && SCRIPT_URL.startsWith("https://script.google.com/");
     }
 
-    function updateSyncBadge(text, isOk = true) {
-      const el = document.getElementById("syncStatus");
-      el.textContent = text;
-      el.style.background = isOk ? "rgba(22, 163, 74, 0.85)" : "rgba(220, 38, 38, 0.85)";
+    function formatNowTime() {
+      const now = new Date();
+      return now.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+    }
+
+    function setLastSyncTime(timeStr) {
+      const t = timeStr || formatNowTime();
+      localStorage.setItem("wifi_last_sync_time", t);
+      document.getElementById("lastSyncTimeText").textContent = "লাস্ট সিঙ্ক: " + t;
+    }
+
+    function loadSavedSyncTime() {
+      const saved = localStorage.getItem("wifi_last_sync_time");
+      document.getElementById("lastSyncTimeText").textContent = saved
+        ? "লাস্ট সিঙ্ক: " + saved
+        : "লাস্ট সিঙ্ক: এখনো হয়নি";
+    }
+
+    function updateSyncUI(text, state = "ok") {
+      const badge = document.getElementById("syncStatus");
+      const dot = document.getElementById("cloudDot");
+      const statusText = document.getElementById("cloudStatusText");
+
+      badge.textContent = text;
+      statusText.textContent = text;
+      dot.className = "status-dot " + state;
+
+      if (state === "ok") {
+        badge.style.background = "rgba(22, 163, 74, 0.85)";
+      } else if (state === "busy") {
+        badge.style.background = "rgba(217, 119, 6, 0.9)";
+      } else {
+        badge.style.background = "rgba(220, 38, 38, 0.85)";
+      }
     }
 
     function formatDateDisplay(isoStr) {
@@ -768,7 +883,6 @@
       return `${y}-${m}-${d}`;
     }
 
-    // ট্যাব পরিবর্তন
     function switchTab(tab) {
       document.getElementById("tabCustomers").classList.toggle("active", tab === "customers");
       document.getElementById("tabPlans").classList.toggle("active", tab === "plans");
@@ -779,7 +893,6 @@
       document.getElementById("tabBtnHelp").classList.toggle("active", tab === "help");
     }
 
-    // অ্যাডমিন লগইন / লগআউট
     function openAdminModal() {
       document.getElementById("adminPasswordInput").value = "";
       document.getElementById("adminModal").classList.add("open");
@@ -792,6 +905,7 @@
         isAdmin = true;
         document.body.classList.add("is-admin");
         closeModal("adminModal");
+        loadSavedSyncTime();
         renderPlans();
         renderHelp();
       } else {
@@ -810,33 +924,42 @@
       document.getElementById(id).classList.remove("open");
     }
 
-    // ডেটা লোড
-    async function loadAllData() {
-      const savedSupport = localStorage.getItem("wifi_support_admins");
-      supportAdmins = savedSupport ? JSON.parse(savedSupport) : [...DEFAULT_SUPPORT_ADMINS];
+    // ডেটা লোড (Google Sheets থেকে)
+    async function loadAllData(showAlert = false) {
+      loadSavedSyncTime();
 
       if (isCloudConfigured()) {
-        updateSyncBadge("সিঙ্ক হচ্ছে...", true);
+        updateSyncUI("ক্লাউড থেকে সিঙ্ক হচ্ছে...", "busy");
         try {
           const res = await fetch(SCRIPT_URL);
           const data = await res.json();
           if (data.status === "success") {
             customers = Array.isArray(data.customers) ? data.customers : [];
             plans = Array.isArray(data.plans) && data.plans.length ? data.plans : DEFAULT_PLANS;
+            supportAdmins = Array.isArray(data.supportAdmins) && data.supportAdmins.length
+              ? data.supportAdmins
+              : (JSON.parse(localStorage.getItem("wifi_support_admins") || "null") || [...DEFAULT_SUPPORT_ADMINS]);
+
             localStorage.setItem("wifi_customers", JSON.stringify(customers));
             localStorage.setItem("wifi_plans", JSON.stringify(plans));
-            updateSyncBadge("ক্লাউড সিঙ্ক যুক্ত", true);
+            localStorage.setItem("wifi_support_admins", JSON.stringify(supportAdmins));
+
+            updateSyncUI("ক্লাউড সিঙ্ক চালু (Connected)", "ok");
+            setLastSyncTime();
+            if (showAlert) alert("Google Sheets থেকে সফলভাবে ডেটা সিঙ্ক হয়েছে!");
           } else {
-            throw new Error(data.message);
+            throw new Error(data.message || "Unknown server error");
           }
         } catch (err) {
           console.error(err);
-          updateSyncBadge("সিঙ্ক এরর (লোকাল ডেটা)", false);
+          updateSyncUI("সিঙ্ক ব্যর্থ (লোকাল ডেটা চলছে)", "err");
           loadLocalFallback();
+          if (showAlert) alert("ক্লাউড সিঙ্ক ব্যর্থ হয়েছে! ইন্টারনেট বা SCRIPT_URL চেক করুন।");
         }
       } else {
-        updateSyncBadge("লোকাল মোড (URL বসান)", false);
+        updateSyncUI("লোকাল মোড (SCRIPT_URL বসানো হয়নি)", "err");
         loadLocalFallback();
+        if (showAlert) alert("ক্লাউড সিঙ্ক চালু করতে index.html-এ SCRIPT_URL বসান।");
       }
       renderCustomers();
       renderPlans();
@@ -846,13 +969,15 @@
     function loadLocalFallback() {
       const savedCust = localStorage.getItem("wifi_customers");
       const savedPlans = localStorage.getItem("wifi_plans");
+      const savedSupport = localStorage.getItem("wifi_support_admins");
       customers = savedCust ? JSON.parse(savedCust) : [];
-      plans = savedPlans ? JSON.parse(savedPlans) : DEFAULT_PLANS;
+      plans = savedPlans ? JSON.parse(savedPlans) : [...DEFAULT_PLANS];
+      supportAdmins = savedSupport ? JSON.parse(savedSupport) : [...DEFAULT_SUPPORT_ADMINS];
     }
 
     async function sendToCloud(payload) {
       if (!isCloudConfigured()) return true;
-      updateSyncBadge("সেভ হচ্ছে...", true);
+      updateSyncUI("ক্লাউডে সেভ হচ্ছে...", "busy");
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
@@ -860,17 +985,106 @@
           body: JSON.stringify(payload)
         });
         const result = await res.json();
-        updateSyncBadge("ক্লাউড সিঙ্ক যুক্ত", true);
-        return result.status === "success";
+        if (result.status === "success") {
+          updateSyncUI("ক্লাউড সিঙ্ক চালু (Connected)", "ok");
+          setLastSyncTime();
+          return true;
+        }
+        throw new Error(result.message || "Save failed");
       } catch (err) {
         console.error(err);
-        updateSyncBadge("ক্লাউড সেভ ব্যর্থ", false);
+        updateSyncUI("ক্লাউড সেভ ব্যর্থ", "err");
         alert("Google Sheets-এ সেভ করা যায়নি। ইন্টারনেট এবং SCRIPT_URL চেক করুন।");
         return false;
       }
     }
 
-    // কাস্টমার তালিকা
+    // এক ক্লিকে সম্পূর্ণ Cloud Backup (কাস্টমার + প্ল্যান + সাপোর্ট নম্বর)
+    async function runFullCloudBackup() {
+      if (!isCloudConfigured()) {
+        alert("প্রথমে index.html ফাইলে আপনার Google Apps Script Web App URL (SCRIPT_URL) বসান।");
+        return;
+      }
+      const btn = document.getElementById("btnCloudBackup");
+      btn.disabled = true;
+      btn.textContent = "⏳ ব্যাকআপ হচ্ছে...";
+
+      const ok = await sendToCloud({
+        action: "fullBackup",
+        customers,
+        plans,
+        supportAdmins
+      });
+
+      btn.disabled = false;
+      btn.textContent = "☁️ Cloud Backup (Google Sheets)";
+
+      if (ok) {
+        alert(`সফলভাবে Cloud Backup সম্পন্ন হয়েছে!\nকাস্টমার: ${customers.length} জন\nপ্ল্যান: ${plans.length} টি\nসাপোর্ট নম্বর: ${supportAdmins.length} টি`);
+      }
+    }
+
+    // অফলাইন JSON ব্যাকআপ ডাউনলোড
+    function downloadJsonBackup() {
+      const backupObj = {
+        brand: "SILENT SIGNAL NETWORK",
+        exportedAt: new Date().toISOString(),
+        customers,
+        plans,
+        supportAdmins
+      };
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `silent-signal-backup-${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // অফলাইন JSON ব্যাকআপ রিস্টোর (+ অপশনাল ক্লাউড ব্যাকআপ)
+    function restoreJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.customers)) {
+            alert("সঠিক ব্যাকআপ ফাইল নয়!");
+            return;
+          }
+          if (!confirm(`এই ব্যাকআপে ${parsed.customers.length} জন কাস্টমার আছে। আপনি কি রিস্টোর করতে চান?`)) return;
+
+          customers = parsed.customers;
+          if (Array.isArray(parsed.plans) && parsed.plans.length) plans = parsed.plans;
+          if (Array.isArray(parsed.supportAdmins) && parsed.supportAdmins.length) supportAdmins = parsed.supportAdmins;
+
+          localStorage.setItem("wifi_customers", JSON.stringify(customers));
+          localStorage.setItem("wifi_plans", JSON.stringify(plans));
+          localStorage.setItem("wifi_support_admins", JSON.stringify(supportAdmins));
+
+          renderCustomers();
+          renderPlans();
+          renderHelp();
+
+          if (isCloudConfigured() && confirm("রিস্টোর করা ডেটা এখনই Google Sheets-এ Cloud Backup করতে চান?")) {
+            await runFullCloudBackup();
+          } else {
+            alert("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
+          }
+        } catch (err) {
+          alert("ফাইলটি পড়া যায়নি। সঠিক .json ব্যাকআপ ফাইল দিন।");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // কাস্টমার তালিকা রেন্ডার
     function renderCustomers() {
       const tbody = document.getElementById("customerTableBody");
       const search = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -1068,7 +1282,7 @@
       renderCustomers();
     }
 
-    // রিচার্জ প্ল্যান (অ্যাডমিন সব এডিট ও ডিলিট করতে পারবে)
+    // রিচার্জ প্ল্যান
     function renderPlans() {
       const grid = document.getElementById("plansGrid");
       if (plans.length === 0) {
@@ -1165,7 +1379,7 @@
       renderPlans();
     }
 
-    // হেল্প / সাপোর্ট ট্যাব (অ্যাডমিন এডিট, যোগ ও ডিলিট করতে পারবে)
+    // হেল্প / সাপোর্ট ট্যাব (ক্লাউড সিঙ্ক সহ)
     function renderHelp() {
       const grid = document.getElementById("helpGrid");
       const waMsg = encodeURIComponent("হ্যালো SILENT SIGNAL NETWORK, আমার ওয়াইফাই রিচার্জ বা সাপোর্ট সংক্রান্ত সাহায্য প্রয়োজন।");
@@ -1205,7 +1419,7 @@
       document.getElementById("supportModal").classList.add("open");
     }
 
-    function saveSupportAdmin() {
+    async function saveSupportAdmin() {
       const idx = Number(document.getElementById("editSupportIndex").value);
       const title = document.getElementById("supTitle").value.trim();
       const phone = document.getElementById("supPhone").value.replace(/\D/g, "");
@@ -1213,19 +1427,28 @@
         alert("সঠিক নাম ও ১০ সংখ্যার মোবাইল নম্বর দিন।");
         return;
       }
+      const updated = [...supportAdmins];
       if (idx >= 0) {
-        supportAdmins[idx] = { title, phone };
+        updated[idx] = { title, phone };
       } else {
-        supportAdmins.push({ title, phone });
+        updated.push({ title, phone });
       }
+      const ok = await sendToCloud({ action: "saveSupportAdmins", supportAdmins: updated });
+      if (!ok) return;
+
+      supportAdmins = updated;
       localStorage.setItem("wifi_support_admins", JSON.stringify(supportAdmins));
       closeModal("supportModal");
       renderHelp();
     }
 
-    function deleteSupportAdmin(idx) {
+    async function deleteSupportAdmin(idx) {
       if (!confirm("এই সাপোর্ট নম্বরটি মুছে ফেলতে চান?")) return;
-      supportAdmins.splice(idx, 1);
+      const updated = supportAdmins.filter((_, i) => i !== idx);
+      const ok = await sendToCloud({ action: "saveSupportAdmins", supportAdmins: updated });
+      if (!ok) return;
+
+      supportAdmins = updated;
       localStorage.setItem("wifi_support_admins", JSON.stringify(supportAdmins));
       renderHelp();
     }

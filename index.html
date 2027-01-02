@@ -761,17 +761,17 @@
     // ==============================================================
     // আপনার Google Apps Script Web App URL নিচে কোটেশনের ভেতর বসান
     // ==============================================================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwzB2O0py4nSqbvhpygMGZ9NnY8JvKyJgKL8Vx57RIJwOhrPyrBzZ6rtFp0HFMmK-Y/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbziG7wahQV3LgCe2XVKT-TE10Z4lTTaXc9DMGQ2Tv2_x7-rkJAsErxcETIWUQN04uEV/exec";
 
     // অ্যাডমিন পাসওয়ার্ড (প্রয়োজনে বদলে নিন)
     const ADMIN_PASSWORD = "admin123";
 
     const DEFAULT_SUPPORT_ADMINS = [
-      { title: "ময়ূন", phone: "9933124680" },
-      { title: "সঞ্জু", phone: "9134068084" },
-      { title: "আকাশ", phone: "7679435524" },
-      { title: "নটু", phone: "9749973164" },
-      { title: "আরব", phone: "9564495121" }
+      { title: "অ্যাডমিন সাপোর্ট ১", phone: "9933124680" },
+      { title: "অ্যাডমিন সাপোর্ট ২", phone: "9134068084" },
+      { title: "অ্যাডমিন সাপোর্ট ৩", phone: "7679435524" },
+      { title: "অ্যাডমিন সাপোর্ট ৪", phone: "9749973164" },
+      { title: "অ্যাডমিন সাপোর্ট ৫", phone: "9564495121" }
     ];
 
     const DEFAULT_PLANS = [
@@ -859,14 +859,32 @@
       }
     }
 
+    // Google Sheets থেকে আসা ISO/UTC তারিখ লোকাল YYYY-MM-DD ফরম্যাটে রূপান্তর
+    function cleanISODate(isoStr) {
+      if (!isoStr) return "";
+      const str = String(isoStr).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, "0");
+        const d = String(parsed.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+      return str.slice(0, 10);
+    }
+
     function formatDateDisplay(isoStr) {
-      if (!isoStr || !isoStr.includes("-")) return isoStr || "-";
-      const [y, m, d] = isoStr.split("-");
+      const clean = cleanISODate(isoStr);
+      if (!clean || !clean.includes("-")) return clean || "-";
+      const [y, m, d] = clean.split("-");
       return `${d}/${m}/${y}`;
     }
 
     function calculateExpiryDate(rechargeDateStr, days) {
-      const [y, m, d] = rechargeDateStr.split("-").map(Number);
+      const clean = cleanISODate(rechargeDateStr);
+      if (!clean || !clean.includes("-")) return new Date(0);
+      const [y, m, d] = clean.split("-").map(Number);
       return new Date(y, m - 1, d + Number(days), 23, 59, 59);
     }
 
@@ -934,12 +952,16 @@
       if (isCloudConfigured()) {
         updateSyncUI("ক্লাউড থেকে সিঙ্ক হচ্ছে...", "busy");
         try {
-          const res = await fetch(SCRIPT_URL);
+          const res = await fetch(SCRIPT_URL + "?t=" + Date.now());
           const data = await res.json();
           if (data.status === "success") {
-           if(data.customers && Array.isArray(data.customer)) {customers=data.customers;}
-            plans = Array.isArray(data.plans) && data.plans.length ? data.plans : DEFAULT_PLANS;
-            supportAdmins = Array.isArray(data.supportAdmins) && data.supportAdmins.length
+            customers = Array.isArray(data.customers)
+              ? data.customers.map(c => ({ ...c, id: String(c.id), rechargeDate: cleanISODate(c.rechargeDate) }))
+              : [];
+            plans = Array.isArray(data.plans)
+              ? data.plans.map(p => ({ ...p, id: String(p.id) }))
+              : [...DEFAULT_PLANS];
+            supportAdmins = Array.isArray(data.supportAdmins)
               ? data.supportAdmins
               : (JSON.parse(localStorage.getItem("wifi_support_admins") || "null") || [...DEFAULT_SUPPORT_ADMINS]);
 
@@ -1062,8 +1084,8 @@
           if (!confirm(`এই ব্যাকআপে ${parsed.customers.length} জন কাস্টমার আছে। আপনি কি রিস্টোর করতে চান?`)) return;
 
           customers = parsed.customers;
-          if (Array.isArray(parsed.plans) && parsed.plans.length) plans = parsed.plans;
-          if (Array.isArray(parsed.supportAdmins) && parsed.supportAdmins.length) supportAdmins = parsed.supportAdmins;
+          if (Array.isArray(parsed.plans)) plans = parsed.plans;
+          if (Array.isArray(parsed.supportAdmins)) supportAdmins = parsed.supportAdmins;
 
           localStorage.setItem("wifi_customers", JSON.stringify(customers));
           localStorage.setItem("wifi_plans", JSON.stringify(plans));
@@ -1132,7 +1154,7 @@
         const cdClass = c.isExpired ? "expired" : (daysLeft <= 3 ? "warning" : "");
 
         return `
-          <tr class="${c.isExpired ? "expired-row" : ""}" data-id="${c.id}" data-expiry="${c.expDateObj.getTime()}">
+          <tr class="${c.isExpired ? "expired-row" : ""}" data-id="${escapeHtml(c.id)}" data-expiry="${c.expDateObj.getTime()}">
             <td>
               <div class="cust-name">${escapeHtml(c.name)} ${c.isExpired ? "(Expired)" : ""}</div>
               <div class="cust-sub">${escapeHtml(c.phone || "")}</div>
@@ -1141,7 +1163,7 @@
             <td>${formatDateDisplay(c.rechargeDate)}</td>
             <td>${formatDateDisplay(expiryISO)}</td>
             <td>
-              <span class="countdown-box ${cdClass}" data-countdown-id="${c.id}">
+              <span class="countdown-box ${cdClass}" data-countdown-id="${escapeHtml(c.id)}">
                 ${formatCountdown(c.diffMs)}
               </span>
             </td>
@@ -1151,8 +1173,8 @@
               </span>
             </td>
             <td class="admin-col">
-              <button class="btn btn-success btn-sm" onclick="openRenewModal('${c.id}')">এডিট / রিচার্জ</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${c.id}')">মুছুন</button>
+              <button class="btn btn-success btn-sm" onclick="openRenewModal('${escapeHtml(c.id)}')">এডিট / রিচার্জ</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${escapeHtml(c.id)}')">মুছুন</button>
             </td>
           </tr>
         `;
@@ -1207,15 +1229,15 @@
     }
 
     function openRenewModal(id) {
-      const c = customers.find(x => x.id === id);
+      const c = customers.find(x => String(x.id) === String(id));
       if (!c) return;
       document.getElementById("customerModalTitle").textContent = "কাস্টমার এডিট / রিচার্জ রিনিউ";
-      document.getElementById("editCustomerId").value = c.id;
+      document.getElementById("editCustomerId").value = String(c.id);
       document.getElementById("custName").value = c.name;
       document.getElementById("custPhone").value = c.phone || "";
-      document.getElementById("custRechargeDate").value = c.rechargeDate || getTodayISO();
+      document.getElementById("custRechargeDate").value = cleanISODate(c.rechargeDate) || getTodayISO();
 
-      if ([30, 40, 90].includes(Number(c.days))) {
+      if ([30, 60, 90].includes(Number(c.days))) {
         document.getElementById("custDaysSelect").value = String(c.days);
       } else {
         document.getElementById("custDaysSelect").value = "custom";
@@ -1266,7 +1288,7 @@
       if (!ok) return;
 
       if (editId) {
-        customers = customers.map(c => (c.id === editId ? record : c));
+        customers = customers.map(c => (String(c.id) === String(editId) ? record : c));
       } else {
         customers.unshift(record);
       }
@@ -1278,9 +1300,9 @@
 
     async function deleteCustomer(id) {
       if (!confirm("আপনি কি এই কাস্টমারকে মুছে ফেলতে চান?")) return;
-      const ok = await sendToCloud({ action: "deleteCustomer", id });
+      const ok = await sendToCloud({ action: "deleteCustomer", id: String(id) });
       if (!ok) return;
-      customers = customers.filter(c => c.id !== id);
+      customers = customers.filter(c => String(c.id) !== String(id));
       localStorage.setItem("wifi_customers", JSON.stringify(customers));
       renderCustomers();
     }
@@ -1304,8 +1326,8 @@
           </div>
           ${isAdmin ? `
             <div class="card-admin-actions">
-              <button class="btn btn-primary btn-sm" onclick="openPlanModal('${p.id}')">এডিট</button>
-              <button class="btn btn-danger btn-sm" onclick="deletePlan('${p.id}')">মুছুন</button>
+              <button class="btn btn-primary btn-sm" onclick="openPlanModal('${escapeHtml(p.id)}')">এডিট</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePlan('${escapeHtml(p.id)}')">মুছুন</button>
             </div>
           ` : ""}
         </div>
@@ -1315,7 +1337,7 @@
     function openPlanModal(editId = "") {
       document.getElementById("editPlanId").value = editId;
       if (editId) {
-        const p = plans.find(x => x.id === editId);
+        const p = plans.find(x => String(x.id) === String(editId));
         if (!p) return;
         document.getElementById("planModalTitle").textContent = "রিচার্জ প্ল্যান এডিট";
         document.getElementById("planName").value = p.name;
@@ -1354,7 +1376,12 @@
       const plan = { id: editId || "p_" + Date.now(), name, days, price, speed, desc };
 
       if (editId) {
-        await sendToCloud({ action: "deletePlan", id: editId });
+        const delOk = await sendToCloud({ action: "deletePlan", id: String(editId) });
+        if (!delOk) {
+          btn.disabled = false;
+          btn.textContent = "প্ল্যান সেভ করুন";
+          return;
+        }
       }
       const ok = await sendToCloud({ action: "addPlan", data: plan });
 
@@ -1363,7 +1390,7 @@
       if (!ok) return;
 
       if (editId) {
-        plans = plans.map(p => (p.id === editId ? plan : p));
+        plans = plans.map(p => (String(p.id) === String(editId) ? plan : p));
       } else {
         plans.push(plan);
       }
@@ -1375,9 +1402,9 @@
 
     async function deletePlan(id) {
       if (!confirm("এই প্ল্যানটি মুছে ফেলতে চান?")) return;
-      const ok = await sendToCloud({ action: "deletePlan", id });
+      const ok = await sendToCloud({ action: "deletePlan", id: String(id) });
       if (!ok) return;
-      plans = plans.filter(p => p.id !== id);
+      plans = plans.filter(p => String(p.id) !== String(id));
       localStorage.setItem("wifi_plans", JSON.stringify(plans));
       renderPlans();
     }
